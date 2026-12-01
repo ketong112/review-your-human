@@ -17,6 +17,16 @@ const ENTRY =
 
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(out, { recursive: true });
-writeFileSync(join(out, 'entry.txt'), ENTRY, 'utf8');
-console.log(`wrote ${join(out, 'entry.txt')} (${ENTRY.length} characters)`);
+// Gate guard: the sealed scorer only judges an entry of 1 to 140 UTF-8
+// characters that is not only white space. Refuse to write anything that
+// would fail the gate instead of submitting a dead entry.
+if (ENTRY.length < 1 || ENTRY.length > 140 || ENTRY.trim().length === 0) {
+  console.error(
+    `entry gate refused: ${ENTRY.length} characters (must be 1-140, non-blank)`,
+  );
+  process.exitCode = 1;
+} else {
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, 'entry.txt'), ENTRY, 'utf8');
+  console.log(`wrote ${join(out, 'entry.txt')} (${ENTRY.length} characters)`);
+}
